@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DANYDIVA</title>
+<meta name="description" content="DANYDIVA — música, dirección creativa, podcast, fotografía y edición.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  silencio, noche, una sola cosa viva: el agua
+   IDEA   la web es el mar de las fotos; el visitante lo toca y lo mueve, y cada sección es una imagen distinta bajo la superficie
+   PICTURE un lienzo WebGL a pantalla completa: simulación de ondas que refracta la foto y le pone brillos
+   COLOUR las dos paletas de Dany: bordo, verde, crema / salvia, óxido, marfil, marrón. El cursor es una gota que deja ver la foto sin teñir. Las fotos se tiñen con ellas (mapa de degradado), una mezcla por sección
+   TYPE   Inter Tight 300/400, pequeño y espaciado normal; el logo manuscrito es lo único grande */
+:root{color-scheme:dark;--bordo:#6C151E;--green:#0F3D3A;--cream:#F5DABF;--sage:#8DA28C;--rust:#A4530C;--ivory:#EEE9C1;--brown:#3A230A;--tone:#0F3D3A;--bg:var(--green);--ink:var(--cream);--mute:rgba(245,218,191,.6);--line:rgba(245,218,191,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 15px/1.55 "Inter Tight",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;touch-action:none}
+a,button{color:inherit;font:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#water,#still{position:fixed;inset:0;width:100%;height:100%;display:block}
+#still{object-fit:cover;opacity:0;transition:opacity .8s}
+body.nogl #still{opacity:1}
+.veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 45%,color-mix(in srgb,var(--tone) 55%,transparent)),linear-gradient(transparent 72%,color-mix(in srgb,var(--tone) 60%,transparent));transition:background 1s}
+body.nogl #still{filter:sepia(.6) hue-rotate(-20deg) saturate(1.4) brightness(.8)}
+</style>
+<img id="still" alt="">
+<canvas id="water" aria-hidden="true"></canvas>
+<div class="veil"></div>
+
+<style>
+.logo{position:fixed;left:50%;top:46%;width:clamp(230px,36vw,560px);transform:translate(-50%,-50%);transition:all 1.1s cubic-bezier(.7,0,.2,1);z-index:3;pointer-events:none}
+.logo img{width:100%;height:auto;display:block;filter:drop-shadow(0 1px 12px rgba(58,35,10,.35))}
+body.open .logo{left:max(4vw,20px);top:28px;width:150px;transform:none}
+.hint{position:fixed;left:50%;top:calc(46% + clamp(60px,8vw,120px));transform:translateX(-50%);color:var(--mute);font-size:13px;z-index:3;transition:opacity .8s;pointer-events:none;white-space:nowrap}
+body.touched .hint,body.open .hint{opacity:0}
+</style>
+<div class="logo"><img src="img/logo-cream.png" alt="DANYDIVA" width="900" height="312"></div>
+<p class="hint" id="hint">toca el agua</p>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:space-between;gap:8px 20px;padding:0 max(4vw,20px) max(28px,env(safe-area-inset-bottom));flex-wrap:wrap}
+nav button{color:var(--mute);padding:12px 0;transition:color .3s,opacity .3s;position:relative}
+nav button::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+nav button:hover,nav button[aria-expanded=true]{color:var(--ink)}
+nav button[aria-expanded=true]::after,nav button:hover::after{transform:scaleX(1)}
+body.open nav{justify-content:flex-start}
+@media(max-width:640px){nav{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0 18px;font-size:14px}nav button{flex:none}body.open nav{background:color-mix(in srgb,var(--tone) 80%,transparent);padding-top:4px}}
+</style>
+<nav id="nav" aria-label="Secciones"></nav>
+<style>
+.eras[hidden]{display:none!important}
+.eras{position:fixed;top:26px;right:max(4vw,20px);z-index:4;display:flex;gap:4px 16px;font-size:13px;transition:opacity .6s}
+.eras::before{content:"Era";color:var(--mute);padding:8px 0}
+.eras button{color:var(--mute);padding:8px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+.eras button:hover{color:var(--ink)}
+.eras button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+body.open .eras{opacity:0;pointer-events:none}
+@media(max-width:760px){.eras{top:auto;bottom:calc(max(28px,env(safe-area-inset-bottom)) + 44px);right:auto;left:max(4vw,20px)}}
+</style>
+<div class="eras" id="eras" aria-label="Eras" hidden></div>
+
+<style>
+.panel{position:fixed;top:0;right:0;bottom:0;width:min(520px,44vw);z-index:5;background:color-mix(in srgb,var(--tone) 78%,transparent);transition:transform .9s cubic-bezier(.7,0,.2,1),background 1s;backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .9s cubic-bezier(.7,0,.2,1);display:flex;flex-direction:column;touch-action:pan-y}
+body.open .panel{transform:none}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:26px 30px 10px}
+.ph h2{font-weight:300;font-size:13px;color:var(--mute);margin:0}
+.x{color:var(--mute);padding:10px;margin:-10px}
+.x:hover{color:var(--ink)}
+.pb{overflow-y:auto;padding:6px 30px 40px;flex:1;overscroll-behavior:contain}
+.works{list-style:none;margin:0;padding:0}
+.works button{display:flex;justify-content:space-between;align-items:baseline;gap:16px;width:100%;text-align:left;padding:16px 0;border-bottom:1px solid var(--line);transition:padding .4s}
+.works button:hover{padding-left:8px}
+.works b{font-weight:400;font-size:clamp(20px,2vw,26px);line-height:1.15;letter-spacing:-.01em}
+.works i{font-style:normal;color:var(--mute);font-size:13px;text-align:right;flex:none;max-width:45%}
+.detail h3{font-weight:300;font-size:clamp(32px,3.6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:8px 0 6px;text-wrap:balance}
+.detail .k{color:var(--mute);margin:0 0 22px;font-size:13px}
+.detail p{margin:0 0 12px;max-width:60ch}
+.back{color:var(--mute);padding:8px 0;font-size:13px}
+.back:hover{color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 6px}
+.links a{border-bottom:1px solid var(--line);padding:6px 0 3px}
+.links a:hover{border-color:var(--ink)}
+.prov{font-size:13px;color:var(--mute)}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:24px -30px 0;padding:0 30px 10px;scrollbar-width:thin}
+.strip button{flex:none;scroll-snap-align:start;height:190px}
+.strip img{height:100%;width:auto;display:block;opacity:.75;transition:opacity .4s}
+.strip button:hover img,.strip button:focus-visible img,.strip button.on img{opacity:1}
+.disc{list-style:none;padding:0;margin:18px 0 0}
+.disc li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.disc span:last-child{color:var(--mute);font-size:13px;text-align:right}
+.fade{animation:fd .6s ease both}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+ .panel{top:auto;left:0;width:auto;height:min(68vh,620px);border-left:0;border-top:1px solid var(--line);transform:translateY(102%);border-radius:14px 14px 0 0}
+ body.open nav{bottom:min(68vh,620px);padding-bottom:6px}
+ body.open .logo{width:120px;top:20px}
+ .ph{padding:18px 20px 4px}.pb{padding:4px 20px 30px}.strip{margin:20px -20px 0;padding:0 20px 10px}.strip button{height:150px}
+}
+</style>
+<aside class="panel" id="panel" aria-hidden="true">
+  <div class="ph"><h2 id="ptitle"></h2><button class="x" id="close" aria-label="Cerrar">cerrar</button></div>
+  <div class="pb" id="pbody"></div>
+</aside>
+
+<style>
+/* cursor: una gota de agua dibujada en el propio lienzo (lente que deja ver la foto sin teñir) */
+@media (hover:hover){body.lens,body.lens nav button{cursor:none}body.lens .panel,body.lens .panel *{cursor:auto}body.lens .panel a,body.lens .panel button{cursor:pointer}}
+</style>
+
+<script>
+{
+/* ---------- contenido ---------- */
+const SP='https://open.spotify.com/search/DANYDIVA',IG='https://www.instagram.com/itsdanydiva.mov/',MAIL='hola@danydiva.com';
+const S=[
+ {id:'musica',n:'Música',img:'nfud-portada.jpg',w:[
+  {t:'Nunca fue un duelo',k:'Primer álbum',img:'nfud-portada.jpg',p:['Mi primer álbum. Canciones escritas en la orilla: lo que se queda cuando algo se va.'],l:[['Escuchar',SP]],sh:['nfud-portada.jpg','cover.jpg','gafas.jpg','entrando-al-mar.jpg','mirada-atras.jpg']},
+  {t:'Nunca fue un duelo, fue un cambio',k:'Deep Night Edition',img:'nfud-deep-night.jpg',p:['La reedición del álbum. Las mismas canciones, ya de noche.'],l:[['Escuchar',SP]],sh:['nfud-deep-night.jpg','noche-espalda.jpg','gafas.jpg']},
+  {t:'Antes del disco',k:'Discografía',img:'cover.jpg',p:['Todo lo publicado como DANYDIVA, en orden.'],disc:[['Nunca tuviste que dejarme ir','Primer single'],['Momentos','Primer EP'],['No haces falta',''],['Mecexis',''],['Reverso',''],['Las que no salieron (Bien)',''],['Lo que fue Efímero',''],['Nunca fue un duelo','Primer álbum'],['Nunca fue un duelo, fue un cambio','Deep Night Edition']],l:[['Toda la música',SP]]}]},
+ {id:'direccion',n:'Dirección creativa',img:'movimiento.jpg',w:[
+  {t:'Laia Santos',k:'Dirección creativa del proyecto',p:['Dirección creativa del proyecto completo de la artista: imagen, conceptos visuales y videoclips.'],prov:'Vídeos próximamente.'},
+  {t:'Martta Sanz',k:'6 videoclips · 3 lyric videos',p:['Seis videoclips y tres lyric videos.'],prov:'Vídeos próximamente.'},
+  {t:'DANYDIVA',k:'Proyecto propio',img:'movimiento.jpg',p:['En mi propio proyecto lo hago todo: concepto, dirección, fotografía, portadas, vídeo y postproducción.'],sh:['movimiento.jpg','caminando-2.jpg','noche-espalda.jpg']}]},
+ {id:'podcast',n:'Podcast',img:'podcast-en-el-sofa.jpg',w:[
+  {t:'En el sofá',k:'Podcast',img:'podcast-en-el-sofa.jpg',p:['Un podcast para hablar como se habla en casa: sin prisa y con opinión.']},
+  {t:'El diario de DANYDIVA',k:'Canal de vídeo',img:'mirada-atras.jpg',p:['Mi canal de YouTube, en tono de diario: opinión, discos que me han marcado y «La recomendación».'],l:[['Ver en YouTube','https://www.youtube.com/results?search_query=El+diario+de+danydiva']]}]},
+ {id:'fotografia',n:'Fotografía',img:'orilla-sentado.jpg',w:[
+  {t:'Orilla',k:'Serie',img:'orilla-sentado.jpg',p:['Entrar en el agua despacio. Luz de última hora, tela blanca y movimiento.'],prov:'Título y créditos provisionales.',sh:['caminando-1.jpg','orilla-mirada.jpg','orilla-sentado.jpg','entrando-al-mar.jpg','movimiento.jpg','caminando-2.jpg']}]},
+ {id:'edicion',n:'Edición',img:'noche-espalda.jpg',w:[
+  {t:'Edición, postproducción y motion',k:'Oficio',p:['Montaje, etalonaje, postproducción y motion graphics para mis proyectos y los de otros artistas.','Parte del equipo de postproducción de TAI.']}]},
+ {id:'contacto',n:'Contacto',img:'retrato-mar.jpg',about:true}
+];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+let tone,toneT;
+function setTone(id){const T=ERAS[era].tone,t=T[id]||T.home;if(!tone){tone=t.flatMap(rgb);toneT=tone.slice()}toneT.splice(0,9,...t.flatMap(rgb));document.documentElement.style.setProperty('--tone',t[0])}
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* ---------- agua (WebGL) ---------- */
+const cv=document.getElementById('water'),still=document.getElementById('still');
+const gl=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false});
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const portrait=()=>innerHeight>innerWidth*1.05;
+/* ERAS: para una era nueva, copia un bloque, cambia fotos y colores, y ponla en ERA_ACTUAL */
+const ERA_ACTUAL='deep';
+const ERAS={
+ deep:{n:'Deep Night',home:['noche-espalda.jpg','gafas.jpg'],
+  img:{musica:'nfud-deep-night.jpg',direccion:'gafas.jpg',podcast:'podcast-en-el-sofa.jpg',fotografia:'orilla-sentado.jpg',edicion:'noche-espalda.jpg',contacto:'retrato-mar.jpg'},
+  tone:{home:['#0F3D3A','#6C151E','#F5DABF'],musica:['#3A230A','#6C151E','#F5DABF'],direccion:['#0F3D3A','#8DA28C','#EEE9C1'],podcast:['#3A230A','#A4530C','#EEE9C1'],fotografia:['#0F3D3A','#8DA28C','#F5DABF'],edicion:['#6C151E','#A4530C','#F5DABF'],contacto:['#3A230A','#0F3D3A','#EEE9C1']}},
+ nfud:{n:'Nunca fue un duelo',home:['retrato-mar.jpg','entrando-al-mar.jpg'],
+  img:{musica:'nfud-portada.jpg',direccion:'movimiento.jpg',podcast:'podcast-en-el-sofa.jpg',fotografia:'orilla-mirada.jpg',edicion:'caminando-2.jpg',contacto:'mirada-atras.jpg'},
+  tone:{home:['#3A230A','#8DA28C','#EEE9C1'],musica:['#6C151E','#A4530C','#F5DABF'],direccion:['#3A230A','#8DA28C','#F5DABF'],podcast:['#0F3D3A','#A4530C','#EEE9C1'],fotografia:['#0F3D3A','#8DA28C','#EEE9C1'],edicion:['#3A230A','#A4530C','#F5DABF'],contacto:['#6C151E','#8DA28C','#EEE9C1']}}
+};
+let era=ERAS[ERA_ACTUAL]?ERA_ACTUAL:Object.keys(ERAS)[0];
+const HOME=()=>ERAS[era].home[portrait()?1:0];
+const secImg=s=>ERAS[era].img[s.id]||s.img;
+let GW=0,GH=0,cur,prev,buf,texH,tA,tB,aA=[1,1],aB=[1,1],mixv=1,target=null,prog,U={};
+const imgs={};
+function loadImg(src){if(imgs[src])return imgs[src];return imgs[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='img/'+src})}
+function mkTex(){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const[p,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,p,v);return t}
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+function initGL(){
+ if(!gl)return false;
+ prog=gl.createProgram();
+ gl.attachShader(prog,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}'));
+ gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 v;uniform sampler2D H,A,B;uniform vec2 px,sa,sb;uniform float m,t;uniform vec3 k0,k1,k2;uniform vec2 M,res;uniform float R;
+ vec2 cov(vec2 u,vec2 s){return (u-.5)*s+.5;}
+ void main(){float l=texture2D(H,v-vec2(px.x,0)).r,r=texture2D(H,v+vec2(px.x,0)).r,u=texture2D(H,v-vec2(0,px.y)).r,d=texture2D(H,v+vec2(0,px.y)).r;
+ vec2 n=vec2(l-r,u-d);vec2 q=v+n*.12;
+ vec3 ca=texture2D(A,cov(q,sa)).rgb,cb=texture2D(B,cov(q,sb)).rgb;vec3 c=mix(ca,cb,m);float L=dot(c,vec3(.299,.587,.114));L=smoothstep(.04,.92,L);vec3 g2=L<.5?mix(k0,k1,L*2.):mix(k1,k2,L*2.-1.);c=mix(g2,c,.1);
+ vec3 N=normalize(vec3(n*9.,1.));float s=pow(max(dot(N,normalize(vec3(-.4,-.6,1.))),0.),90.);
+ c+=k2*s*.6+(n.x+n.y)*.3;
+ if(R>1.){vec2 d=(v-M)*res;float r=length(d),e=r/R;
+  float k=1.-smoothstep(R-1.5,R+.5,r);
+  vec2 lq=M+(q-M)*(.62+.38*e*e)+n*.05;
+  vec3 o=mix(texture2D(A,cov(lq,sa)).rgb,texture2D(B,cov(lq,sb)).rgb,m);
+  float rim=smoothstep(.72,1.,e)*k;float hl=pow(max(0.,1.-length(d/R-vec2(-.38,-.42))*2.4),2.);
+  vec3 lens=o*(1.-rim*.25)+k2*(rim*.35+hl*.55);
+  float sh=(1.-k)*smoothstep(R+14.,R,r)*.22;
+  c=mix(c,lens,k)*(1.-sh);}
+ float g=fract(sin(dot(gl_FragCoord.xy+t,vec2(12.9898,78.233)))*43758.5453);c+=(g-.5)*.035;
+ gl_FragColor=vec4(c,1.);}`));
+ gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))return false;
+ gl.useProgram(prog);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ for(const k of['H','A','B','px','sa','sb','m','t','k0','k1','k2','M','res','R'])U[k]=gl.getUniformLocation(prog,k);
+ gl.uniform1i(U.H,0);gl.uniform1i(U.A,1);gl.uniform1i(U.B,2);
+ texH=mkTex();tA=mkTex();tB=mkTex();
+ gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+ return true;
+}
+function resize(){
+ const dpr=Math.min(devicePixelRatio||1,1.5);cv.width=innerWidth*dpr|0;cv.height=innerHeight*dpr|0;
+ GW=Math.min(220,Math.max(90,innerWidth/7|0));GH=Math.max(60,Math.round(GW*innerHeight/innerWidth));
+ cur=new Float32Array(GW*GH);prev=new Float32Array(GW*GH);buf=new Uint8Array(GW*GH);
+ if(gl){gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.px,1/GW,1/GH)}
+}
+function coverScale(img){const ca=innerWidth/innerHeight,ia=img.width/img.height;return ia>ca?[ca/ia,1]:[1,ia/ca]}
+function setTex(t,img){gl.activeTexture(gl.TEXTURE1+(t===tB?1:0));gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img)}
+let curSrc=null,imgA=null,imgB=null,req=0;
+async function show(src){
+ if(!src||src===curSrc)return;curSrc=src;const id=++req;
+ still.src='img/'+src;
+ if(!gl)return;const img=await loadImg(src);if(!img||id!==req)return;
+ if(!imgB){imgB=img;setTex(tB,img);mixv=1;target=null;return}
+ // la imagen visible pasa a A, la nueva entra en B
+ const vis=mixv>.5?imgB:imgA;imgA=vis;setTex(tA,vis);imgB=img;setTex(tB,img);mixv=0;target=1;
+ drop(.5,.5,2.2,6);
+}
+function drop(x,y,str,r){
+ const cx=x*GW|0,cy=y*GH|0,rr=r||3;
+ for(let j=-rr;j<=rr;j++)for(let i=-rr;i<=rr;i++){const X=cx+i,Y=cy+j;if(X<1||Y<1||X>=GW-1||Y>=GH-1)continue;const d=Math.sqrt(i*i+j*j)/rr;if(d<=1)cur[Y*GW+X]+=str*(Math.cos(d*Math.PI)+1)*.5}
+}
+function step(){
+ const w=GW,h=GH;
+ for(let y=1;y<h-1;y++){const o=y*w;for(let x=1;x<w-1;x++){const i=o+x;const n=(cur[i-1]+cur[i+1]+cur[i-w]+cur[i+w])*.5-prev[i];prev[i]=n*.982}}
+ const t=cur;cur=prev;prev=t;
+ for(let i=0;i<cur.length;i++){let v=128+cur[i]*38;buf[i]=v<0?0:v>255?255:v}
+}
+let last=0,tt=0,nextRain=0,mx=-999,my=-999,lmx=-999,lmy=-999,lensR=0,lensT=0;
+function frame(now){
+ requestAnimationFrame(frame);
+ if(document.hidden)return;
+ tt=now*.001;
+ if(!RM&&now>nextRain){drop(Math.random(),Math.random()*.9,.6+Math.random()*.6,2);nextRain=now+700+Math.random()*1400}
+ step();
+ if(target!==null){mixv+=(target-mixv)*.045;if(Math.abs(target-mixv)<.002){mixv=target;target=null}}
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texH);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,GW,GH,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,buf);
+ if(imgA)gl.uniform2fv(U.sa,coverScale(imgA));if(imgB)gl.uniform2fv(U.sb,coverScale(imgB));
+ for(let i=0;i<9;i++)tone[i]+=(toneT[i]-tone[i])*.04;gl.uniform3f(U.k0,tone[0],tone[1],tone[2]);gl.uniform3f(U.k1,tone[3],tone[4],tone[5]);gl.uniform3f(U.k2,tone[6],tone[7],tone[8]);
+ lensR+=(lensT-lensR)*.14;lmx+=(mx-lmx)*.35;lmy+=(my-lmy)*.35;gl.uniform2f(U.M,lmx/innerWidth,lmy/innerHeight);gl.uniform2f(U.res,innerWidth,innerHeight);gl.uniform1f(U.R,lensR);
+ gl.uniform1f(U.m,imgA?mixv:1);gl.uniform1f(U.t,(tt*60|0)%100);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tA);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tB);
+ gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+const ok=initGL();
+if(!ok)document.body.classList.add('nogl');
+resize();addEventListener('resize',()=>{resize()});
+setTone('home');show(HOME());
+if(ok)requestAnimationFrame(frame);
+
+/* ---------- puntero ---------- */
+let lx=-1,ly=-1;const BASE=matchMedia('(max-width:600px)').matches?28:36;
+if(ok&&matchMedia('(hover:hover)').matches)document.body.classList.add('lens');
+function lensFor(e){if(!ok)return;const el=e.target;if(el.closest&&el.closest('.panel')){lensT=0;return}lensT=el.closest&&el.closest('nav button')?BASE*1.7:BASE}
+function touch(x,y,s){document.body.classList.add('touched');if(ok)drop(x/innerWidth,y/innerHeight,s,3)}
+addEventListener('pointermove',e=>{
+ if(e.pointerType!=='touch'||e.buttons){mx=e.clientX;my=e.clientY;if(lmx<-900){lmx=mx;lmy=my}lensFor(e)}
+ if(lx>=0){const sp=Math.min(Math.hypot(e.clientX-lx,e.clientY-ly),60);if(sp>1&&!e.target.closest('.panel'))touch(e.clientX,e.clientY,sp*.045)}
+ lx=e.clientX;ly=e.clientY;
+},{passive:true});
+addEventListener('pointerdown',e=>{mx=lmx=e.clientX;my=lmy=e.clientY;lensFor(e);if(!e.target.closest('.panel,nav,button,a'))touch(e.clientX,e.clientY,3.2)});
+addEventListener('pointerup',e=>{if(e.pointerType==='touch')lensT=0});
+document.addEventListener('pointerleave',()=>lensT=0);document.documentElement.addEventListener('mouseleave',()=>lensT=0);
+
+
+/* ---------- navegación ---------- */
+const nav=document.getElementById('nav'),panel=document.getElementById('panel'),pb=document.getElementById('pbody'),pt=document.getElementById('ptitle');
+nav.innerHTML=S.map(s=>`<button data-s="${s.id}" aria-expanded="false" aria-controls="panel">${esc(s.n)}</button>`).join('');
+let open=null;
+function dropAtEl(el){const r=el.getBoundingClientRect();if(ok)drop((r.left+r.width/2)/innerWidth,Math.min(.97,(r.top)/innerHeight),2.5,4)}
+nav.addEventListener('pointerenter',e=>{},true);
+nav.querySelectorAll('button').forEach(b=>{
+ const s=S.find(x=>x.id===b.dataset.s);
+ b.addEventListener('mouseenter',()=>{if(!open){show(secImg(s));setTone(s.id);dropAtEl(b)}});
+ b.addEventListener('mouseleave',()=>{if(!open){show(HOME());setTone('home')}});
+ b.addEventListener('click',()=>{open===s.id?closeP():openS(s.id,true)});
+});
+function list(s){
+ if(s.about)return `<div class="detail fade"><h3>Daniel Sempere</h3><p class="k">DANYDIVA · Alicante / Madrid</p>
+  <p>Hago canciones y luego les busco una imagen: escribo, produzco, dirijo y edito.</p>
+  <p>Para encargos, colaboraciones o simplemente escribirme:</p>
+  <div class="links"><a href="mailto:${MAIL}">${MAIL}</a><a href="${IG}" target="_blank" rel="noopener">Instagram</a></div>
+  <p class="prov">Email provisional.</p></div>`;
+ return `<ul class="works fade">${s.w.map((w,i)=>`<li><button data-w="${i}"><b>${esc(w.t)}</b><i>${esc(w.k)}</i></button></li>`).join('')}</ul>`;
+}
+function detail(s,w){
+ return `<div class="detail fade">${s.w.length>1?`<button class="back" data-back>← ${esc(s.n)}</button>`:''}
+ <h3>${esc(w.t)}</h3><p class="k">${esc(w.k)}</p>${w.p.map(x=>`<p>${esc(x)}</p>`).join('')}
+ ${w.disc?`<ul class="disc">${w.disc.map(([a,b])=>`<li><span>${esc(a)}</span><span>${esc(b)}</span></li>`).join('')}</ul>`:''}
+ ${w.l?`<div class="links">${w.l.map(([a,h])=>`<a href="${h}" target="_blank" rel="noopener">${esc(a)}</a>`).join('')}</div>`:''}
+ ${w.prov?`<p class="prov">${esc(w.prov)}</p>`:''}
+ ${w.sh?`<div class="strip">${w.sh.map(x=>`<button data-img="${x}" aria-label="Ver foto bajo el agua"><img src="img/${x}" alt="" loading="lazy"></button>`).join('')}</div>`:''}</div>`;
+}
+function openS(id,fromClick){
+ const s=S.find(x=>x.id===id);if(!s)return;open=id;setTone(id);
+ document.body.classList.add('open');panel.setAttribute('aria-hidden','false');
+ nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-expanded',b.dataset.s===id));
+ pt.textContent=s.n;
+ if(s.w&&s.w.length===1){pb.innerHTML=detail(s,s.w[0]);show(secImg(s))}else{pb.innerHTML=list(s);show(secImg(s))}
+ pb.scrollTop=0;
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+}
+function closeP(){open=null;setTone('home');document.body.classList.remove('open');panel.setAttribute('aria-hidden','true');nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-expanded','false'));show(HOME());history.replaceState(null,'',location.pathname+location.search)}
+document.getElementById('close').addEventListener('click',closeP);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&open)closeP()});
+pb.addEventListener('click',e=>{
+ const s=S.find(x=>x.id===open);if(!s)return;
+ const wb=e.target.closest('[data-w]'),bk=e.target.closest('[data-back]'),im=e.target.closest('[data-img]');
+ if(wb){const w=s.w[+wb.dataset.w];pb.innerHTML=detail(s,w);pb.scrollTop=0;show(w.img||secImg(s))}
+ else if(bk){pb.innerHTML=list(s);show(secImg(s))}
+ else if(im){pb.querySelectorAll('.strip button').forEach(b=>b.classList.toggle('on',b===im));show(im.dataset.img)}
+});
+pb.addEventListener('mouseover',e=>{
+ const s=S.find(x=>x.id===open);if(!s)return;
+ const wb=e.target.closest('[data-w]'),im=e.target.closest('[data-img]');
+ if(wb){const w=s.w[+wb.dataset.w];show(w.img||secImg(s))}else if(im)show(im.dataset.img);
+});
+const eb=document.getElementById('eras');
+eb.innerHTML=Object.entries(ERAS).map(([k,e])=>`<button data-era="${k}" aria-pressed="${k===era}">${esc(e.n)}</button>`).join('');
+eb.addEventListener('click',e=>{const b=e.target.closest('[data-era]');if(!b||b.dataset.era===era)return;era=b.dataset.era;
+ eb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const s=S.find(x=>x.id===open);setTone(open||'home');curSrc=null;show(s?secImg(s):HOME());
+ if(ok)for(let i=0;i<7;i++)setTimeout(()=>drop((i+.5)/7,.35+Math.random()*.3,3,5),i*90);});
+function fromHash(){const h=location.hash.slice(1);if(S.some(s=>s.id===h))openS(h)}
+addEventListener('hashchange',fromHash);fromHash();
+}
+</script>
+</body>
+</html>
