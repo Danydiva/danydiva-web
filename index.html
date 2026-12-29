@@ -118,19 +118,19 @@ body.open .panel{transform:none}
 <script>
 {
 /* ---------- contenido ---------- */
-const SP='https://open.spotify.com/search/DANYDIVA',IG='https://www.instagram.com/itsdanydiva.mov/',MAIL='hola@danydiva.com';
+const SP='https://open.spotify.com/intl-es/artist/19TSHOb6u1ABBgVztK0Xuz',AM='https://music.apple.com/us/artist/danydiva/1502242534',YT='https://www.youtube.com/channel/UCp0SAvTnWLKlrtI6fssTZIg',LI='https://www.linkedin.com/in/daniel-sempere-cencerrado-407962243/',IG='https://www.instagram.com/itsdanydiva.mov/',MAIL='semperecencerradodaniel@gmail.com';
 const S=[
  {id:'musica',n:'Música',img:'nfud-portada.jpg',w:[
-  {t:'Nunca fue un duelo',k:'Primer álbum',img:'nfud-portada.jpg',p:['Mi primer álbum. Canciones escritas en la orilla: lo que se queda cuando algo se va.'],l:[['Escuchar',SP]],sh:['nfud-portada.jpg','cover.jpg','gafas.jpg','entrando-al-mar.jpg','mirada-atras.jpg']},
-  {t:'Nunca fue un duelo, fue un cambio',k:'Deep Night Edition',img:'nfud-deep-night.jpg',p:['La reedición del álbum. Las mismas canciones, ya de noche.'],l:[['Escuchar',SP]],sh:['nfud-deep-night.jpg','noche-espalda.jpg','gafas.jpg']},
-  {t:'Antes del disco',k:'Discografía',img:'cover.jpg',p:['Todo lo publicado como DANYDIVA, en orden.'],disc:[['Nunca tuviste que dejarme ir','Primer single'],['Momentos','Primer EP'],['No haces falta',''],['Mecexis',''],['Reverso',''],['Las que no salieron (Bien)',''],['Lo que fue Efímero',''],['Nunca fue un duelo','Primer álbum'],['Nunca fue un duelo, fue un cambio','Deep Night Edition']],l:[['Toda la música',SP]]}]},
+  {t:'Nunca fue un duelo',k:'Primer álbum',img:'nfud-portada.jpg',p:['Mi primer álbum. Canciones escritas en la orilla: lo que se queda cuando algo se va.'],l:[['Spotify',SP],['Apple Music',AM]],sh:['nfud-portada.jpg','cover.jpg','gafas.jpg','entrando-al-mar.jpg','mirada-atras.jpg']},
+  {t:'Nunca fue un duelo, fue un cambio',k:'Deep Night Edition',img:'nfud-deep-night.jpg',p:['La reedición del álbum. Las mismas canciones, ya de noche.'],l:[['Spotify',SP],['Apple Music',AM]],sh:['nfud-deep-night.jpg','noche-espalda.jpg','gafas.jpg']},
+  {t:'Antes del disco',k:'Discografía',img:'cover.jpg',p:['Todo lo publicado como DANYDIVA, en orden.'],disc:[['Nunca tuviste que dejarme ir','Primer single'],['Momentos','Primer EP'],['No haces falta',''],['Mecexis',''],['Reverso',''],['Las que no salieron (Bien)',''],['Lo que fue Efímero',''],['Nunca fue un duelo','Primer álbum'],['Nunca fue un duelo, fue un cambio','Deep Night Edition']],l:[['Spotify',SP],['Apple Music',AM]]}]},
  {id:'direccion',n:'Dirección creativa',img:'movimiento.jpg',w:[
   {t:'Laia Santos',k:'Dirección creativa del proyecto',p:['Dirección creativa del proyecto completo de la artista: imagen, conceptos visuales y videoclips.'],prov:'Vídeos próximamente.'},
   {t:'Martta Sanz',k:'6 videoclips · 3 lyric videos',p:['Seis videoclips y tres lyric videos.'],prov:'Vídeos próximamente.'},
   {t:'DANYDIVA',k:'Proyecto propio',img:'movimiento.jpg',p:['En mi propio proyecto lo hago todo: concepto, dirección, fotografía, portadas, vídeo y postproducción.'],sh:['movimiento.jpg','caminando-2.jpg','noche-espalda.jpg']}]},
  {id:'podcast',n:'Podcast',img:'podcast-en-el-sofa.jpg',w:[
-  {t:'En el sofá',k:'Podcast',img:'podcast-en-el-sofa.jpg',p:['Un podcast para hablar como se habla en casa: sin prisa y con opinión.']},
-  {t:'El diario de DANYDIVA',k:'Canal de vídeo',img:'mirada-atras.jpg',p:['Mi canal de YouTube, en tono de diario: opinión, discos que me han marcado y «La recomendación».'],l:[['Ver en YouTube','https://www.youtube.com/results?search_query=El+diario+de+danydiva']]}]},
+  {t:'En el sofá',k:'Podcast',img:'podcast-en-el-sofa.jpg',p:['Un podcast para hablar como se habla en casa: sin prisa y con opinión.'],l:[['Ver en YouTube','https://www.youtube.com/@Enelsof%C3%A1podcast']]},
+  {t:'El diario de DANYDIVA',k:'Canal de vídeo',img:'mirada-atras.jpg',p:['Mi canal de YouTube, en tono de diario: opinión, discos que me han marcado y «La recomendación».'],l:[['Ver en YouTube','https://www.youtube.com/@eldiariodedanydiva']]}]},
  {id:'fotografia',n:'Fotografía',img:'orilla-sentado.jpg',w:[
   {t:'Orilla',k:'Serie',img:'orilla-sentado.jpg',p:['Entrar en el agua despacio. Luz de última hora, tela blanca y movimiento.'],prov:'Título y créditos provisionales.',sh:['caminando-1.jpg','orilla-mirada.jpg','orilla-sentado.jpg','entrando-al-mar.jpg','movimiento.jpg','caminando-2.jpg']}]},
  {id:'edicion',n:'Edición',img:'noche-espalda.jpg',w:[
@@ -278,8 +278,8 @@ function list(s){
  if(s.about)return `<div class="detail fade"><h3>Daniel Sempere</h3><p class="k">DANYDIVA · Alicante / Madrid</p>
   <p>Hago canciones y luego les busco una imagen: escribo, produzco, dirijo y edito.</p>
   <p>Para encargos, colaboraciones o simplemente escribirme:</p>
-  <div class="links"><a href="mailto:${MAIL}">${MAIL}</a><a href="${IG}" target="_blank" rel="noopener">Instagram</a></div>
-  <p class="prov">Email provisional.</p></div>`;
+  <div class="links"><a href="mailto:${MAIL}">${MAIL}</a><a href="${IG}" target="_blank" rel="noopener">Instagram</a><a href="${YT}" target="_blank" rel="noopener">YouTube</a><a href="${LI}" target="_blank" rel="noopener">LinkedIn</a></div>
+  </div>`;
  return `<ul class="works fade">${s.w.map((w,i)=>`<li><button data-w="${i}"><b>${esc(w.t)}</b><i>${esc(w.k)}</i></button></li>`).join('')}</ul>`;
 }
 function detail(s,w){
